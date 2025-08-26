@@ -134,7 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         const renderHeader = () => {
-          userGreeting.textContent = `Good evening, ${userName}!`;
+          userGreeting.textContent = `Good Morning! , ${userName}!`;
           const upcomingCount = deadlines.length;
           headerSummary.textContent =
             upcomingCount > 0
