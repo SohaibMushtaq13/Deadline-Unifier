@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deadline Unifier</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+    <!-- jsPDF for PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              // Light Theme
+              "light-bg": "#F9FAFB",
+              "light-primary": "#4A6FA5",
+              "light-accent": "#F28F3B",
+              "light-success": "#63D471",
+              "light-priority-high": "#E57373",
+              "light-priority-medium": "#FBBF24",
+              "light-priority-low": "#D1D5DB",
+              "light-text": "#1F2937",
+              "light-subtext": "#6B7280",
+              "light-border": "#E5E7EB",
+              "light-card": "#FFFFFF",
+
+              // Dark Theme
+              "dark-bg": "#1E2A3A",
+              "dark-primary": "#6B8EC2",
+              "dark-accent": "#F9A826",
+              "dark-success": "#81E69D",
+              "dark-priority-high": "#EF9A9A",
+              "dark-priority-medium": "#FDE047",
+              "dark-priority-low": "#9CA3AF",
+              "dark-text": "#F9FAFB",
+              "dark-subtext": "#9CA3AF",
+              "dark-border": "#374151",
+              "dark-card": "#2B394B",
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body
+    class="bg-light-bg dark:bg-dark-bg text-light-text dark:text-dark-text font-sans antialiased"
+  >
+    <div id="app" class="flex h-screen overflow-hidden">
+      <!-- Sidebar Navigation -->
+      <aside
+        class="w-64 bg-light-card dark:bg-dark-card border-r border-light-border dark:border-dark-border flex-shrink-0 p-4 transition-colors duration-300"
+      >
+        <div class="flex items-center gap-2 mb-10">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-8 w-8 text-light-primary dark:text-dark-primary"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+            />
+          </svg>
+          <h1 class="text-xl font-bold text-light-text dark:text-dark-text">
+            Deadline Unifier
+          </h1>
+        </div>
+        <nav class="space-y-2">
+          <a
+            href="#"
+            data-page="dashboard"
+            class="nav-link active-nav-link flex items-center gap-3 px-4 py-2 rounded-lg text-light-text dark:text-dark-text bg-light-bg dark:bg-dark-bg"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
+              />
+            </svg>
+            <span>Dashboard</span>
+          </a>
+          <a
+            href="#"
+            data-page="logbook"
+            class="nav-link flex items-center gap-3 px-4 py-2 rounded-lg text-light-subtext dark:text-dark-subtext hover:bg-light-bg dark:hover:bg-dark-bg"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M5 7l1-4h12l1 4"
+              />
+            </svg>
+            <span>Logbook</span>
+          </a>
+          <a
+            href="#"
+            data-page="settings"
+            class="nav-link flex items-center gap-3 px-4 py-2 rounded-lg text-light-subtext dark:text-dark-subtext hover:bg-light-bg dark:hover:bg-dark-bg"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+              />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+            </svg>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 overflow-y-auto p-8">
+        <div id="page-content">
+          <!-- Dashboard Page -->
+          <div id="dashboard-page" class="page">
+            <!-- Header -->
+            <header
+              id="main-header"
+              class="flex justify-between items-center mb-8 transition-all duration-500"
+            >
+              <div>
+                <h2
+                  id="user-greeting"
+                  class="text-3xl font-bold text-light-text dark:text-dark-text"
+                >
+                  Good Morning!
+                </h2>
+                <p
+                  id="header-summary"
+                  class="text-light-subtext dark:text-dark-subtext"
+                >
+                  Let's get it done!
+                </p>
+              </div>
+              <button
+                id="add-deadline-btn"
+                class="accent-bg text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 hover:opacity-90 transition-opacity"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span>Add New Deadline</span>
+              </button>
+            </header>
+
+            <!-- Main Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <!-- Center Column: Action Area -->
+              <div class="lg:col-span-2">
+                <h3
+                  class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                >
+                  Active Deadlines
+                </h3>
+                <div id="deadline-list" class="space-y-4">
+                  <!-- Deadline Cards will be injected here by JS -->
+                </div>
+              </div>
+
+              <!-- Right Column: Overview & Tools -->
+              <div class="space-y-8">
+                <div>
+                  <h3
+                    class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                  >
+                    My Courses
+                  </h3>
+                  <ul id="course-list" class="space-y-2">
+                    <!-- Courses will be injected here -->
+                  </ul>
+                </div>
+                <div
+                  id="focus-timer-widget"
+                  class="bg-light-card dark:bg-dark-card p-6 rounded-lg shadow-sm"
+                >
+                  <h3
+                    class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                  >
+                    Focus Timer
+                  </h3>
+                  <div
+                    id="timer-display"
+                    class="text-5xl font-bold text-center text-light-primary dark:text-dark-primary mb-4"
+                  >
+                    25:00
+                  </div>
+                  <div class="flex gap-2">
+                    <button
+                      id="focus-btn"
+                      class="w-full accent-bg text-white font-bold py-3 rounded-lg hover:opacity-90 transition-opacity"
+                    >
+                      Start Focusing
+                    </button>
+                    <button
+                      id="restart-timer-btn"
+                      class="p-3 bg-light-border dark:bg-dark-border rounded-lg"
+                      title="Restart Timer"
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="h-6 w-6"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4 4v5h5M20 20v-5h-5M4 4l16 16"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Logbook Page -->
+          <div id="logbook-page" class="page hidden">
+            <div class="flex justify-between items-center mb-8">
+              <h2
+                class="text-3xl font-bold text-light-text dark:text-dark-text"
+              >
+                Completed Tasks
+              </h2>
+              <button
+                id="clear-logbook-btn"
+                class="bg-light-priority-high/20 text-light-priority-high font-bold py-2 px-4 rounded-lg flex items-center gap-2 hover:opacity-90 transition-opacity"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  />
+                </svg>
+                <span>Clear Logbook</span>
+              </button>
+            </div>
+            <div
+              id="completed-list-container"
+              class="bg-light-card dark:bg-dark-card rounded-lg p-4"
+            >
+              <!-- Completed tasks will be injected here -->
+            </div>
+          </div>
+
+          <!-- Settings Page -->
+          <div id="settings-page" class="page hidden">
+            <h2
+              class="text-3xl font-bold text-light-text dark:text-dark-text mb-8"
+            >
+              Settings
+            </h2>
+            <div class="max-w-2xl space-y-10">
+              <!-- User Name -->
+              <div>
+                <h3
+                  class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                >
+                  Your Name
+                </h3>
+                <input
+                  type="text"
+                  id="user-name-input"
+                  placeholder="Enter your name"
+                  class="w-full bg-light-bg dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-lg p-2 focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"
+                />
+              </div>
+              <!-- Appearance -->
+              <div>
+                <h3
+                  class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                >
+                  Appearance
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <button
+                    data-theme="light"
+                    class="theme-btn border-2 border-light-primary dark:border-transparent p-4 rounded-lg"
+                  >
+                    <div
+                      class="w-full h-20 bg-light-bg border border-light-border rounded-md mb-2"
+                    ></div>
+                    <p class="font-semibold">Light</p>
+                  </button>
+                  <button
+                    data-theme="dark"
+                    class="theme-btn border-2 border-transparent dark:border-dark-primary p-4 rounded-lg"
+                  >
+                    <div
+                      class="w-full h-20 bg-dark-bg border border-dark-border rounded-md mb-2"
+                    ></div>
+                    <p class="font-semibold">Dark</p>
+                  </button>
+                  <button
+                    data-theme="rose"
+                    class="theme-btn border-2 border-transparent p-4 rounded-lg"
+                  >
+                    <div
+                      class="w-full h-20 bg-[#FFF1F2] border border-[#FECDD3] rounded-md mb-2"
+                    ></div>
+                    <p class="font-semibold">Rose Gold</p>
+                  </button>
+                </div>
+              </div>
+              <!-- Accent Color -->
+              <div>
+                <h3
+                  class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                >
+                  Accent Color
+                </h3>
+                <div class="flex gap-4">
+                  <button
+                    data-color="#F28F3B"
+                    class="color-swatch w-10 h-10 rounded-full bg-[#F28F3B] border-4 border-light-card dark:border-dark-card ring-2 ring-light-primary dark:ring-dark-primary"
+                  ></button>
+                  <button
+                    data-color="#8B5CF6"
+                    class="color-swatch w-10 h-10 rounded-full bg-[#8B5CF6] border-4 border-light-card dark:border-dark-card"
+                  ></button>
+                  <button
+                    data-color="#EC4899"
+                    class="color-swatch w-10 h-10 rounded-full bg-[#EC4899] border-4 border-light-card dark:border-dark-card"
+                  ></button>
+                  <button
+                    data-color="#10B981"
+                    class="color-swatch w-10 h-10 rounded-full bg-[#10B981] border-4 border-light-card dark:border-dark-card"
+                  ></button>
+                </div>
+              </div>
+              <!-- Data Management -->
+              <div>
+                <h3
+                  class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+                >
+                  Data Management
+                </h3>
+                <div class="flex gap-4">
+                  <button
+                    id="export-active-btn"
+                    class="bg-light-primary/20 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-bold py-2 px-4 rounded-lg"
+                  >
+                    Export Active PDF
+                  </button>
+                  <button
+                    id="export-completed-btn"
+                    class="bg-light-primary/20 dark:bg-dark-primary/20 text-light-primary dark:text-dark-primary font-bold py-2 px-4 rounded-lg"
+                  >
+                    Export Completed PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Add/Edit Deadline Modal -->
+    <div
+      id="deadline-modal"
+      class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden"
+    >
+      <div
+        class="bg-light-card dark:bg-dark-card w-full max-w-lg rounded-2xl shadow-xl p-8 transform transition-all opacity-0 -translate-y-10"
+      >
+        <h2
+          id="modal-title"
+          class="text-2xl font-bold mb-6 text-light-text dark:text-dark-text"
+        >
+          Add New Deadline
+        </h2>
+        <form id="deadline-form" class="space-y-4">
+          <input type="hidden" id="deadline-id" />
+          <input type="hidden" id="deadline-priority" value="Medium" />
+          <div>
+            <label class="font-semibold text-sm mb-1 block" for="deadline-name"
+              >Task Name</label
+            >
+            <input
+              type="text"
+              id="deadline-name"
+              placeholder="e.g., Physics Lab Report"
+              class="w-full bg-light-bg dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-lg p-2 focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"
+              required
+            />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label
+                class="font-semibold text-sm mb-1 block"
+                for="deadline-course"
+                >Course</label
+              >
+              <input
+                type="text"
+                id="deadline-course"
+                placeholder="e.g., Physics 201"
+                class="w-full bg-light-bg dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-lg p-2 focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"
+                required
+              />
+            </div>
+            <div>
+              <label
+                class="font-semibold text-sm mb-1 block"
+                for="deadline-date"
+                >Due Date</label
+              >
+              <input
+                type="date"
+                id="deadline-date"
+                class="w-full bg-light-bg dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-lg p-2 focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label class="font-semibold text-sm mb-1 block">Priority</label>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                data-priority="High"
+                class="priority-btn flex-1 p-2 rounded-lg bg-light-priority-high/20 text-light-priority-high font-semibold border-2 border-transparent"
+              >
+                High
+              </button>
+              <button
+                type="button"
+                data-priority="Medium"
+                class="priority-btn flex-1 p-2 rounded-lg bg-light-priority-medium/20 text-light-priority-medium font-semibold border-2 border-light-priority-medium"
+              >
+                Medium
+              </button>
+              <button
+                type="button"
+                data-priority="Low"
+                class="priority-btn flex-1 p-2 rounded-lg bg-light-priority-low/20 text-light-priority-low font-semibold border-2 border-transparent"
+              >
+                Low
+              </button>
+            </div>
+          </div>
+          <div>
+            <label
+              class="font-semibold text-sm mb-1 block"
+              for="deadline-subtasks"
+              >Sub-tasks (one per line)</label
+            >
+            <textarea
+              id="deadline-subtasks"
+              rows="3"
+              placeholder="Research Sources&#10;Create Outline"
+              class="w-full bg-light-bg dark:bg-dark-bg border border-light-border dark:border-dark-border rounded-lg p-2 focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary outline-none"
+            ></textarea>
+          </div>
+          <div class="flex justify-between items-center pt-4">
+            <button
+              id="close-modal-btn"
+              type="button"
+              class="bg-light-border dark:bg-dark-border text-light-text dark:text-dark-text font-bold py-2 px-6 rounded-lg"
+            >
+              Cancel
+            </button>
+            <button
+              id="modal-submit-btn"
+              type="submit"
+              class="accent-bg text-white font-bold py-2 px-6 rounded-lg"
+            >
+              Save Deadline
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div
+      id="confirmation-modal"
+      class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden"
+    >
+      <div
+        class="bg-light-card dark:bg-dark-card w-full max-w-md rounded-2xl shadow-xl p-8 text-center transform transition-all opacity-0 -translate-y-10"
+      >
+        <h3
+          id="confirmation-title"
+          class="text-xl font-bold mb-4 text-light-text dark:text-dark-text"
+        >
+          Are you sure?
+        </h3>
+        <p
+          id="confirmation-message"
+          class="text-light-subtext dark:text-dark-subtext mb-6"
+        >
+          This action cannot be undone.
+        </p>
+        <div class="flex justify-center gap-4">
+          <button
+            id="confirm-cancel-btn"
+            class="bg-light-border dark:bg-dark-border font-bold py-2 px-6 rounded-lg"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirm-action-btn"
+            class="bg-light-priority-high text-white font-bold py-2 px-6 rounded-lg"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

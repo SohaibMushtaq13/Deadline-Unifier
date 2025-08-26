@@ -1,0 +1,67 @@
+/* Custom styles for smooth transitions and component specifics */
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+.accent-bg {
+  background-color: var(--accent-color);
+}
+.accent-text {
+  color: var(--accent-color);
+}
+.accent-border {
+  border-color: var(--accent-color);
+}
+.subtle-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+.priority-btn.selected {
+  ring: 2px;
+  ring-offset: 2px;
+}
+/* Rose Gold Theme */
+.rose {
+  --color-bg: #fff1f2;
+  --color-primary: #d6336c;
+  --color-accent: #e97777;
+  --color-text: #581c87;
+  --color-subtext: #86198f;
+  --color-border: #fecdd3;
+  --color-card: #ffffff;
+}
+.rose body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+.rose .bg-light-card,
+.rose .dark\:bg-dark-card {
+  background-color: var(--color-card);
+}
+.rose .text-light-text,
+.rose .dark\:text-dark-text {
+  color: var(--color-text);
+}
+.rose .text-light-subtext,
+.rose .dark\:text-dark-subtext {
+  color: var(--color-subtext);
+}
+.rose .border-light-border,
+.rose .dark\:border-dark-border {
+  border-color: var(--color-border);
+}
+.rose .text-light-primary,
+.rose .dark\:text-dark-primary {
+  color: var(--color-primary);
+}
+.rose .bg-light-bg,
+.rose .dark\:bg-dark-bg {
+  background-color: var(--color-bg);
+}
